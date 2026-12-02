@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Excalidraw whiteboard",
+    "description": "Adds an Excalidraw whiteboard as a global panel: click the Whiteboard icon in the sidebar panel list to open it. The panel aggregates .excalidraw files from every DSH workspace and live session directory, grouped by workspace, with search, create, delete and autosave; the theme and locale follow DSH live, and the last opened drawing is restored. New drawings go to the current workspace's excalidraw folder, and the create dialog can target another workspace. The same files are managed by the excalidraw agent tool (list, read, save, create, delete, rename; prefer ids to address a drawing). Editor fonts load from a public CDN on first use; without network the editor falls back to system fonts. Turning the plugin off removes the panel and the tool; the drawing files stay in the workspaces."
+  }
+}

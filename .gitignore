@@ -1,0 +1,12 @@
+# Build dependencies (the generated client.js is committed instead)
+build/node_modules/
+build/island.iife.js
+build/excalidraw.css
+build/*.txt
+
+# Local artifacts and OS files
+locale.zip
+*.tmp
+*.log
+.DS_Store
+Thumbs.db

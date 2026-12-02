@@ -1,0 +1,10 @@
+- insert:
+    - id: excalidraw-board
+      name: '@local/excalidraw-board'
+      config:
+        # Drawings are discovered automatically in every DSH workspace (the
+        # durable Workspace registry) and every live session directory.
+        # `storageDir` is optional: it adds one extra folder as a root.
+        # `subdir` is the folder used when creating a drawing; default:
+        # excalidraw. `cacheMs` bounds workspace rescans (default 2000).
+        subdir: excalidraw

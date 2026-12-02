@@ -1,0 +1,8 @@
+# Keep sources LF on every platform; the built client.js is text too.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary

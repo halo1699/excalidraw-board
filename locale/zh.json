@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Excalidraw 白板",
+    "description": "把 Excalidraw 白板加为全局面板：点击侧边栏面板列表里的「白板」图标即可打开。画板自动汇总所有 DSH 工作区与当前会话目录中的 .excalidraw 文件，按工作区分组展示，支持搜索、新建、删除和自动保存；主题与语言跟随 DSH 实时切换，会记住上次打开的画板。新建的画板默认保存到当前工作区的 excalidraw 文件夹，也可在新建时选择其他工作区。同一批文件也可以用 excalidraw 工具管理（list、read、save、create、delete、rename；推荐用 id 定位画板）。编辑器字体首次使用时从公共 CDN 加载，离线时回退到系统字体。关闭插件只移除面板和工具，画板文件仍保留在工作区。"
+  }
+}
