@@ -11,7 +11,22 @@ Git URL or a local directory, so no npm publish is required).
 Requires a DSH profile with the Plugin Manager (`Plugins` in the Web sidebar).
 Tested with DSH `0.2.2-rc.5`.
 
-### From a Git repository (recommended for sharing)
+### From npm (recommended)
+
+```text
+@halo1699/excalidraw-board
+```
+
+Paste that into **Plugins → Add plugin**. The package ships the built
+`client.js`, so nothing is compiled on the user's machine.
+
+An npm install is the only source DSH can list versions for and update in
+place: the plugin manager reads the published versions from the registry,
+checks each one's `engines.dsh` against the running DSH, and replaces an
+installed copy through **Plugins → Versions**. A Git install names no
+versions, so it cannot do either.
+
+### From a Git repository
 
 1. Open **Plugins → Add plugin** in the DSH Web GUI.
 2. Paste the repository address, for example:

@@ -26,20 +26,31 @@ const INDEX_URL = 'https://raw.githubusercontent.com/halo1699/excalidraw-board/m
 /** The repository's own address, as the format requires a canonical https URL. */
 const REPO_URL = 'https://github.com/halo1699/excalidraw-board.git'
 
+/** The registry that serves the published package. */
+const NPM_REGISTRY = 'https://registry.npmjs.org/'
+
 /**
- * The released versions, newest first. Each commit is the one its tag
- * points at, so the index installs exactly the released tree.
+ * The released versions, newest first.
+ *
+ * A version lists both install sources. The npm source is what a reader
+ * installs by default: a registry copy is the only one DSH can list
+ * versions for and update in place, because a Git URL names no versions.
+ * The Git source pins the same version to the commit its tag points at,
+ * for readers who prefer the repository and for a registry that cannot
+ * serve the package.
  */
 const RELEASES = [
   {
     version: '1.2.0',
     commit: '05a39e56c11f3940d49e6977d3b8f0727d6118c0',
     publishTimestamp: 1796263190, // the v1.2.0 release
+    npm: true,
   },
   {
     version: '1.1.0',
     commit: '62820cf52be873e74289c0c8bed1a282ee57e603',
     publishTimestamp: 1796226499, // the v1.1.0 tag
+    npm: false,
   },
 ]
 
@@ -54,7 +65,8 @@ const EN_DESCRIPTION =
   'the create dialog can target another workspace. The same files are managed by the excalidraw agent tool ' +
   '(list, read, save, create, delete, rename; prefer ids to address a drawing). Editor fonts load from a public CDN on ' +
   'first use; without network the editor falls back to system fonts. Turning the plugin off removes the panel and the ' +
-  'tool; the drawing files stay in the workspaces.'
+  'tool; the drawing files stay in the workspaces. Install it from npm as @halo1699/excalidraw-board, which lets DSH ' +
+  'check for and install newer versions.'
 
 const ZH_DESCRIPTION =
   '把 Excalidraw 白板加为全局面板：点击侧边栏面板列表里的「白板」图标即可打开。' +
@@ -63,7 +75,8 @@ const ZH_DESCRIPTION =
   '新建的画板默认保存到当前工作区的 excalidraw 文件夹，也可在新建时选择其他工作区。' +
   '同一批文件也可以用 excalidraw 工具管理（list、read、save、create、delete、rename；推荐用 id 定位画板）。' +
   '编辑器字体首次使用时从公共 CDN 加载，离线时回退到系统字体。' +
-  '关闭插件只移除面板和工具，画板文件仍保留在工作区。'
+  '关闭插件只移除面板和工具，画板文件仍保留在工作区。' +
+  '推荐通过 npm 以 @halo1699/excalidraw-board 安装，这样 DSH 可以检查并安装更新版本。'
 
 const index = {
   format: 1,
@@ -96,7 +109,7 @@ const index = {
   },
   plugins: [
     {
-      name: '@local/excalidraw-board',
+      name: '@halo1699/excalidraw-board',
       title: {
         en: 'Excalidraw whiteboard',
         'zh-cn': 'Excalidraw 白板',
@@ -129,11 +142,9 @@ const index = {
       versions: RELEASES.map((release) => ({
         version: release.version,
         publishTimestamp: release.publishTimestamp,
-        source: {
-          type: 'git',
-          url: REPO_URL,
-          commit: release.commit,
-        },
+        source: release.npm
+          ? { type: 'npm', registry: NPM_REGISTRY }
+          : { type: 'git', url: REPO_URL, commit: release.commit },
         engines: {
           dsh: DSH_RANGE,
         },

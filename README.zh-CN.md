@@ -11,7 +11,20 @@ DeepSeek Harness Web GUI 的 Excalidraw 白板面板。它会汇总 **整个 DSH
 需要一个带插件管理器（Web 侧边栏里的 **Plugins**）的 DSH profile。
 在 DSH `0.2.2-rc.5` 上测试通过。
 
-### 从 Git 仓库安装（推荐，便于分享）
+### 从 npm 安装（推荐）
+
+```text
+@halo1699/excalidraw-board
+```
+
+把它粘贴到 **Plugins → Add plugin** 即可。包里已经包含构建好的 `client.js`，
+使用者机器上**不需要任何构建步骤**。
+
+npm 安装是 DSH **唯一能列出版本并就地更新**的安装来源：插件管理器会从 registry 读取已
+发布的版本，逐个按 `engines.dsh` 检查与当前 DSH 的兼容性，然后通过 **Plugins → Versions**
+替换已安装的副本。Git 安装不提供版本信息，这两件事都做不到。
+
+### 从 Git 仓库安装
 
 1. 打开 DSH Web GUI 的 **Plugins → Add plugin**。
 2. 粘贴仓库地址，例如：
