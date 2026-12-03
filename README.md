@@ -3,8 +3,8 @@
 An Excalidraw whiteboard panel for the DeepSeek Harness Web GUI that aggregates
 every whiteboard in the DSH profile, not just the current workspace.
 
-Package name: `@local/excalidraw-board` (a local-style name; it installs from a
-Git URL or a local directory, so no npm publish is required).
+Package name: `@halo1699/excalidraw-board` (published on npm; the same
+package also installs from a Git URL or a local directory).
 
 ## Install
 

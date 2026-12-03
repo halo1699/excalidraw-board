@@ -1,5 +1,5 @@
 /**
- * Host half of @local/excalidraw-board.
+ * Host half of the Excalidraw whiteboard plugin.
  *
  * One drawing index backs two callers: the web route the whiteboard panel
  * fetches, and the `excalidraw` agent tool. Drawings are standard
@@ -15,6 +15,16 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
+import { fileURLToPath } from 'node:url'
+
+/**
+ * This package's own name, read from its manifest. The client module table
+ * keys rows by package name, so the diagnostic route must ask for the name
+ * this build was published under.
+ */
+const PACKAGE_NAME = JSON.parse(
+  fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'package.json'), 'utf8'),
+).name
 
 const ROUTE_PREFIX = '/local/excalidraw'
 const EXT = '.excalidraw'
@@ -642,7 +652,7 @@ function makeHandler(ctx, config) {
             ? graph.entries.map((entry) => ({ id: entry.id, rev: entry.rev, url: entry.url, immediately: entry.immediately }))
             : null,
           clientPath: clientModules && typeof clientModules.clientPath === 'function'
-            ? clientModules.clientPath('@local/excalidraw-board')
+            ? clientModules.clientPath(PACKAGE_NAME)
             : null,
         })
         return

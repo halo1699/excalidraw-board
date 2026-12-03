@@ -1,6 +1,6 @@
 {
   "name": "@halo1699/excalidraw-board",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "type": "module",
   "description": "Excalidraw whiteboard panel that aggregates .excalidraw files from every DSH workspace",
   "license": "MIT",

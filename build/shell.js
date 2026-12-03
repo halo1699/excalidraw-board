@@ -1,5 +1,9 @@
 /**
- * Module-table shell for @local/excalidraw-board.
+ * Module-table shell for the Excalidraw whiteboard plugin.
+ *
+ * The module id is the package name, substituted by `build.mjs` from
+ * `../package.json`; renaming the package only requires rebuilding.
+ *
  * Plain classic-script factory code: React comes from the browser module
  * table; the Excalidraw island bundle (own React instance, isolated root)
  * is concatenated below this file inside the factory scope as

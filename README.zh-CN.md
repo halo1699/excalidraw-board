@@ -2,7 +2,7 @@
 
 DeepSeek Harness Web GUI 的 Excalidraw 白板面板。它会汇总 **整个 DSH profile** 里的所有白板，而不只是当前工作区。
 
-包名：`@local/excalidraw-board`（本地风格命名；可从 Git 地址或本地目录安装，无需发布到 npm）。
+包名：`@halo1699/excalidraw-board`（已发布到 npm；同一个包也可从 Git 地址或本地目录安装）。
 
 > 英文版说明见 [README.md](README.md)。
 

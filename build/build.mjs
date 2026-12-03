@@ -67,8 +67,10 @@ if (island.includes('import.meta')) throw new Error('import.meta survived post-p
 
 // 3. Assemble client.js: one lazy factory holding shell + island. The module
 //    id must equal the package name, so both are read from package.json.
+//    The shell names its own package in a placeholder, so renaming the
+//    package only requires rebuilding.
 let shell = fs.readFileSync(path.join(here, 'shell.js'), 'utf8')
-shell = shell.split("'@local/excalidraw-board'").join(JSON.stringify(PKG_NAME))
+shell = shell.split("'__DSH_PACKAGE_NAME__'").join(JSON.stringify(PKG_NAME))
 const client = `window.__ModuleLoader__.load({
   id: ${JSON.stringify(PKG_NAME)},
   factory(require) {
