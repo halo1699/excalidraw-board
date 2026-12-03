@@ -31,6 +31,10 @@ if (!token) {
 const PROXY = 'http://127.0.0.1:7897'
 const REMOTE = 'https://github.com/halo1699/excalidraw-board.git'
 
+// The push authenticates with an inline header instead of the user's
+// credential store, so the token is never written to disk.
+const basic = Buffer.from(`x-access-token:${token}`).toString('base64')
+
 /**
  * Run git with the proxy and an inline credential so nothing is written to
  * the user's credential store.
@@ -42,11 +46,13 @@ function git(args, extraEnv = {}) {
     env: {
       ...process.env,
       GIT_TERMINAL_PROMPT: '0',
-      GIT_CONFIG_COUNT: '2',
+      GIT_CONFIG_COUNT: '3',
       GIT_CONFIG_KEY_0: 'http.https://github.com.proxy',
       GIT_CONFIG_VALUE_0: PROXY,
       GIT_CONFIG_KEY_1: 'credential.helper',
       GIT_CONFIG_VALUE_1: '',
+      GIT_CONFIG_KEY_2: 'http.https://github.com.extraHeader',
+      GIT_CONFIG_VALUE_2: `AUTHORIZATION: basic ${basic}`,
       ...extraEnv,
     },
   })
@@ -55,8 +61,6 @@ function git(args, extraEnv = {}) {
     process.exit(result.status ?? 1)
   }
 }
-
-const basic = Buffer.from(`x-access-token:${token}`).toString('base64')
 
 console.log('== pushing branch ==')
 git(['push', REMOTE, 'main'])
