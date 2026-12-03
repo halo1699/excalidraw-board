@@ -144,6 +144,21 @@ const CHROME_CSS = `
   line-height: 1.6; }
 .dsh-exc-canvas { flex: 1; min-width: 0; position: relative; }
 .dsh-exc-canvas-host { position: absolute; inset: 0; }
+/* The editor's own edge chrome is hidden: the whiteboard panel already has
+   its own bar and rail, and the embedded editor's bottom-left cluster (the
+   undo/redo pair, whose tooltip reads 撤销/重做), the sidebar trigger, the
+   footer with the zoom controls, the top-right buttons and the tool hint
+   strip only duplicate what the panel offers. The keyboard shortcuts still
+   work: undo/redo Ctrl/Cmd+Z and Ctrl/Cmd+Y, zoom Ctrl+wheel and Ctrl+0,
+   the command palette Ctrl/Cmd+/. */
+.dsh-exc-canvas-host .excalidraw .undo-redo-buttons,
+.dsh-exc-canvas-host .excalidraw .sidebar-trigger__label-element,
+.dsh-exc-canvas-host .excalidraw .sidebar__dock,
+.dsh-exc-canvas-host .excalidraw .layer-ui__wrapper__footer-left,
+.dsh-exc-canvas-host .excalidraw .layer-ui__wrapper__footer-right,
+.dsh-exc-canvas-host .excalidraw .footer-center,
+.dsh-exc-canvas-host .excalidraw .layer-ui__wrapper__top-right,
+.dsh-exc-canvas-host .excalidraw .HintViewer { display: none !important; }
 .dsh-exc-empty { height: 100%; display: flex; flex-direction: column; align-items: center;
   justify-content: center; gap: 10px; padding: 24px; text-align: center;
   color: var(--dsw-alias-label-secondary, inherit); }
