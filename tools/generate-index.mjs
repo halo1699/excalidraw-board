@@ -41,6 +41,12 @@ const NPM_REGISTRY = 'https://registry.npmjs.org/'
  */
 const RELEASES = [
   {
+    version: '1.3.0',
+    commit: '5d06ba657085873017799ff4984f173928bc456e',
+    publishTimestamp: 1796296000,
+    npm: true,
+  },
+  {
     version: '1.2.1',
     commit: '1b8ff9aa873f95a97ef6bfced09c38fa394ab6f2',
     publishTimestamp: 1796276727, // the npm publication of 1.2.1

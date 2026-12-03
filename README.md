@@ -106,6 +106,14 @@ Turning the plugin off removes only the panel and the `excalidraw` tool. Your
 - The editor is [Excalidraw](https://github.com/excalidraw/excalidraw) 0.18.0,
   bundled locally with its own React island. It supports drawing, text, shapes,
   images, export, and the Excalidraw library.
+- **The embedded editor's edge chrome is hidden**: the panel has its own bar and
+  rail, so the editor's own bottom-left cluster (undo/redo, whose tooltip reads
+  撤销/重做), the zoom controls, the sidebar trigger, the "keep sidebar open"
+  toggle, the whole footer, the top-right buttons and the tool hint strip only
+  duplicate what the panel offers. The rules are scoped to the panel's own
+  canvas host, so no other editor on the page is affected. The keyboard
+  shortcuts still work: undo/redo `Ctrl`/`Cmd`+`Z` and `Ctrl`/`Cmd`+`Y`, zoom
+  `Ctrl`+wheel and `Ctrl`+`0`, the command palette `Ctrl`/`Cmd`+`/`.
 - Edits autosave (debounced) to disk. The panel re-reads a board when the file
   changes on disk (for example after the agent saves it) and refreshes the list
   every 15 s, on window focus, and on demand.
