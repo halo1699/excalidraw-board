@@ -30,6 +30,32 @@ After a `git` install, DSH's **Versions** section does not apply; to update,
 uninstall and install the new repository state again (or add the repository to
 a plugin-market index, see below).
 
+### From the plugin market (Discover tab)
+
+This repository publishes a plugin market index, so DSH can offer the plugin
+in its **Discover** tab and check for newer versions:
+
+1. Open **Plugins → Discover** in the DSH Web GUI.
+2. Add the index URL:
+
+   ```text
+   https://raw.githubusercontent.com/halo1699/excalidraw-board/main/market-index.json
+   ```
+
+3. Browse the entries and install one.
+
+An index entry pins each version to a Git commit, so an installation is exact
+and reproducible. When a newer version is published, the index reports it and
+the Plugins page can update an installed copy in place.
+
+The index is generated from the released tags by `tools/generate-index.mjs` and
+validated against DSH's own `dsh-plugin-market-index` validator:
+
+```bash
+node tools/generate-index.mjs          # rewrite market-index.json
+node tools/generate-index.mjs --check  # fail when it is out of date
+```
+
 ### From a local checkout
 
 ```text

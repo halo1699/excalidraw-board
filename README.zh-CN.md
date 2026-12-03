@@ -28,6 +28,30 @@ DeepSeek Harness Web GUI 的 Excalidraw 白板面板。它会汇总 **整个 DSH
 > Git 安装不适用 DSH 的 **Versions** 面板。要升级，请先卸载再重新安装仓库状态
 > （或把仓库加入插件市场索引，见下文）。
 
+### 从插件市场安装（Discover 标签页）
+
+本仓库发布了插件市场索引，DSH 可以在 **Discover** 标签页里提供本插件，并检查是否有更新版本：
+
+1. 打开 DSH Web GUI 的 **Plugins → Discover**。
+2. 添加索引地址：
+
+   ```text
+   https://raw.githubusercontent.com/halo1699/excalidraw-board/main/market-index.json
+   ```
+
+3. 浏览条目并安装。
+
+索引中的每个版本都**固定到具体的 Git commit**，因此安装结果精确且可复现。发布新版本后，
+索引会报告它，Plugins 页面可以直接就地更新已安装的副本。
+
+索引由 `tools/generate-index.mjs` 依据已发布的标签生成，并用 DSH 官方的
+`dsh-plugin-market-index` 校验器验证：
+
+```bash
+node tools/generate-index.mjs          # 重新生成 market-index.json
+node tools/generate-index.mjs --check  # 索引过期时失败
+```
+
 ### 从本地目录安装
 
 ```text
