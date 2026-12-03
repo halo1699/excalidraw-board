@@ -23,6 +23,7 @@ if (typeof window !== 'undefined' && window.EXCALIDRAW_ASSET_PATH === undefined)
 const STORAGE_KEY_LAST = 'dsh.excalidraw.lastDrawing'
 const STORAGE_KEY_LAST_ROOT = 'dsh.excalidraw.lastRoot'
 const STORAGE_KEY_COLLAPSED = 'dsh.excalidraw.collapsedWorkspaces'
+const STORAGE_KEY_COLLAPSED_FOLDERS = 'dsh.excalidraw.collapsedFolders'
 const AUTOSAVE_MS = 700
 const POLL_MS = 15000
 
@@ -98,7 +99,8 @@ const CHROME_CSS = `
 .dsh-exc-open { display: flex; flex-direction: column; gap: 1px; width: 100%; min-width: 0;
   padding: 0 18px 0 0; border: none; background: transparent; color: inherit; font: inherit;
   text-align: left; cursor: pointer; }
-.dsh-exc-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dsh-exc-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; font-size: 12px; }
 .dsh-exc-meta { font-size: 11px; color: var(--dsw-alias-label-secondary, inherit); overflow: hidden;
   text-overflow: ellipsis; white-space: nowrap; }
 .dsh-exc-del { position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
@@ -109,6 +111,24 @@ const CHROME_CSS = `
 .dsh-exc-row:focus-within .dsh-exc-del, .dsh-exc-del:focus-visible { display: inline-flex; }
 .dsh-exc-del:hover { color: var(--dsw-alias-state-error-primary, #c0392b);
   background: var(--dsw-alias-bg-overlay, rgba(127,127,127,0.2)); }
+/* Folder tree: every level is indented one step, and a folder row reads as a
+   container rather than a drawing. */
+.dsh-exc-folder { display: flex; align-items: center; gap: 6px; width: 100%;
+  padding: 5px 8px; border: none; border-radius: 6px; background: transparent;
+  color: var(--dsw-alias-label-primary, inherit); font: inherit; font-size: 12px;
+  font-weight: 600; cursor: pointer; text-align: left; }
+.dsh-exc-folder:hover { background: rgba(127,127,127,0.12);
+  background: color-mix(in srgb, var(--dsw-alias-label-primary, #1f2328) 7%, transparent); }
+.dsh-exc-folder-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; }
+.dsh-exc-folder-count { font-size: 11px; font-weight: 400; min-width: 16px; text-align: right;
+  color: var(--dsw-alias-label-secondary, inherit); }
+/* The indent guide: one vertical rule per ancestor level. */
+.dsh-exc-indent { display: flex; flex: none; align-self: stretch; }
+.dsh-exc-indent-line { width: 12px; flex: none; border-left: 1px solid
+  var(--dsw-alias-border-l1, rgba(127,127,127,0.28)); margin-left: 5px; }
+.dsh-exc-file-line { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.dsh-exc-file-size { font-size: 10px; flex: none; color: var(--dsw-alias-label-secondary, inherit); }
 .dsh-exc-newrow { display: flex; align-items: center; gap: 6px; width: 100%; padding: 6px 8px;
   border: 1px dashed var(--dsw-alias-border-l1, rgba(127,127,127,0.35)); border-radius: 6px;
   background: transparent; color: var(--dsw-alias-label-secondary, inherit); font: inherit;
@@ -310,6 +330,103 @@ function IconTrash() {
   )
 }
 
+function IconFolder({ open }) {
+  return (
+    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden focusable="false" style={{ flex: 'none' }}>
+      <path
+        d={open
+          ? 'M2 4.4c0-.5.4-.9.9-.9h3.2l1.4 1.5h5.6c.5 0 .9.4.9.9v6.2c0 .5-.4.9-.9.9H2.9c-.5 0-.9-.4-.9-.9V4.4z'
+          : 'M2 4.4c0-.5.4-.9.9-.9h3.2l1.4 1.5h5.6c.5 0 .9.4.9.9v6.2c0 .5-.4.9-.9.9H2.9c-.5 0-.9-.4-.9-.9V4.4z'}
+        stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round"
+        fill={open ? 'color-mix(in srgb, currentColor 16%, transparent)' : 'none'}
+      />
+      {open ? (
+        <path d="M2 7.1h12v5c0 .5-.4.9-.9.9H2.9c-.5 0-.9-.4-.9-.9v-5z"
+          fill="color-mix(in srgb, currentColor 22%, transparent)" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+      ) : null}
+    </svg>
+  )
+}
+
+function IconFile() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden focusable="false" style={{ flex: 'none' }}>
+      <path d="M3.6 2.9c0-.5.4-.9.9-.9h4.6l3.4 3.4v7.7c0 .5-.4.9-.9.9H4.5c-.5 0-.9-.4-.9-.9V2.9z"
+        stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+      <path d="M9.1 2v2.6c0 .4.3.7.7.7h2.7" stroke="currentColor" strokeWidth="1.3"
+        strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+/**
+ * Split a drawing's workspace-relative path into directory segments and the
+ * file name. Paths use '/' on every platform because the Host normalizes them.
+ */
+function splitRelPath(relPath, fileName) {
+  const raw = String(relPath || '')
+  const segments = raw.split('/').filter(Boolean)
+  const last = segments.length > 0 ? segments[segments.length - 1] : ''
+  const dirs = segments.slice(0, -1)
+  // A path without a directory part keeps the drawing at the workspace root.
+  if (dirs.length === 0) return { dirs: [], file: last || fileName || '' }
+  return { dirs, file: last || fileName || '' }
+}
+
+/**
+ * Build a folder tree for one workspace's drawings.
+ *
+ * Every drawing contributes its directory chain, so shared folders appear
+ * once. Folders sort before files, and both sort by name. The result is a
+ * nested list of folder and file nodes, each carrying its depth.
+ */
+function buildTree(drawings) {
+  const root = { folders: new Map(), files: [] }
+  for (const drawing of drawings) {
+    const { dirs, file } = splitRelPath(drawing.relPath, drawing.fileName)
+    let node = root
+    for (const segment of dirs) {
+      let child = node.folders.get(segment)
+      if (!child) {
+        child = { folders: new Map(), files: [], name: segment }
+        node.folders.set(segment, child)
+      }
+      node = child
+    }
+    // The Host's `name` drops the .excalidraw suffix, which is what the row
+    // shows; the raw file name stays available on the drawing itself.
+    node.files.push({ drawing, name: drawing.name || file, sortKey: file })
+  }
+
+  const flatten = (node, depth, out) => {
+    const folders = [...node.folders.values()]
+    folders.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
+    for (const folder of folders) {
+      const children = []
+      flatten(folder, depth + 1, children)
+      out.push({ type: 'folder', depth, name: folder.name, children })
+    }
+    const files = [...node.files]
+    files.sort((a, b) => a.sortKey.localeCompare(b.sortKey, undefined, { numeric: true }))
+    for (const item of files) out.push({ type: 'file', depth, drawing: item.drawing, name: item.name })
+  }
+
+  const out = []
+  flatten(root, 0, out)
+  return out
+}
+
+/**
+ * Count the drawings under a flattened tree node, recursively.
+ */
+function countDrawings(node) {
+  let total = 0
+  for (const child of node.children || []) {
+    total += child.type === 'folder' ? countDrawings(child) : 1
+  }
+  return total
+}
+
 function EmptyArt() {
   return (
     <svg width="52" height="52" viewBox="0 0 36 36" fill="none" aria-hidden focusable="false">
@@ -345,6 +462,10 @@ function App({ bridge }) {
   const [query, setQuery] = useState('')
   const [collapsed, setCollapsed] = useState(() => {
     const stored = readStorage(STORAGE_KEY_COLLAPSED, [])
+    return new Set(Array.isArray(stored) ? stored : [])
+  })
+  const [collapsedFolders, setCollapsedFolders] = useState(() => {
+    const stored = readStorage(STORAGE_KEY_COLLAPSED_FOLDERS, [])
     return new Set(Array.isArray(stored) ? stored : [])
   })
   const [current, setCurrent] = useState(null)
@@ -720,6 +841,11 @@ function App({ bridge }) {
     writeStorage(STORAGE_KEY_COLLAPSED, [...collapsed])
   }, [collapsed])
 
+  // Persist the collapsed folders inside each workspace's tree.
+  useEffect(() => {
+    writeStorage(STORAGE_KEY_COLLAPSED_FOLDERS, [...collapsedFolders])
+  }, [collapsedFolders])
+
   // Final-save guards: unmount cleanup and page hide both flush pending edits.
   useEffect(() => () => flushUnsafe(), [flushUnsafe])
   useEffect(() => {
@@ -815,7 +941,7 @@ function App({ bridge }) {
       // A search narrows to matching workspaces; otherwise every workspace is
       // listed, including empty ones, so "all workspaces" is observable.
       if (needle && list.length === 0) continue
-      result.push({ root, drawings: list })
+      result.push({ root, drawings: list, tree: buildTree(list) })
     }
     result.sort((a, b) => {
       const aHas = a.drawings.length > 0 ? 1 : 0
@@ -842,6 +968,100 @@ function App({ bridge }) {
       else next.add(rootId)
       return next
     })
+  }
+
+  const toggleFolder = (path) => {
+    setCollapsedFolders((previous) => {
+      const next = new Set(previous)
+      if (next.has(path)) next.delete(path)
+      else next.add(path)
+      return next
+    })
+  }
+
+  /**
+   * Render one workspace's drawings as a folder tree. Folders are collapsible
+   * and indented by their depth; drawings sit under their folder with the
+   * same indentation, so a path reads at a glance.
+   */
+  const renderTree = (group) => {
+    const nodes = group.tree
+    const out = []
+    const walk = (list, prefix) => {
+      for (const node of list) {
+        if (node.type === 'folder') {
+          const path = prefix ? prefix + '/' + node.name : node.name
+          const isOpen = !collapsedFolders.has(path)
+          const count = countDrawings(node)
+          out.push(
+            <button
+              type="button"
+              key={'f:' + path}
+              className="dsh-exc-folder"
+              style={{ paddingLeft: 8 + node.depth * 14 }}
+              aria-expanded={isOpen}
+              title={path}
+              onClick={() => toggleFolder(path)}
+            >
+              <span className="dsh-exc-indent">
+                {Array.from({ length: node.depth }, (_, index) => (
+                  <span className="dsh-exc-indent-line" key={index} />
+                ))}
+              </span>
+              <IconChevron open={isOpen} />
+              <IconFolder open={isOpen} />
+              <span className="dsh-exc-folder-name">{node.name}</span>
+              <span className="dsh-exc-folder-count">{count}</span>
+            </button>,
+          )
+          if (isOpen) walk(node.children, path)
+        } else {
+          const drawing = node.drawing
+          const isActive = current && current.id === drawing.id
+          out.push(
+            <div
+              key={drawing.id}
+              className={'dsh-exc-row' + (isActive ? ' active' : '')}
+              style={{ paddingLeft: 8 + node.depth * 14 }}
+            >
+              <button
+                type="button"
+                className="dsh-exc-open"
+                title={drawing.relPath}
+                onClick={() => void openEntry(drawing)}
+              >
+                <span className="dsh-exc-file-line">
+                  <span className="dsh-exc-indent">
+                    {Array.from({ length: node.depth }, (_, index) => (
+                      <span className="dsh-exc-indent-line" key={index} />
+                    ))}
+                  </span>
+                  <IconFile />
+                  <span className="dsh-exc-name">{drawing.name}</span>
+                  {formatSize(drawing.size) ? (
+                    <span className="dsh-exc-file-size">{formatSize(drawing.size)}</span>
+                  ) : null}
+                </span>
+              </button>
+              <button
+                type="button"
+                className="dsh-exc-del"
+                title={tr('delete')}
+                aria-label={tr('delete')}
+                onClick={(event) => {
+                  event.stopPropagation()
+                  setDialog({ kind: 'delete', entry: drawing, error: null, busy: false })
+                }}
+              >
+                <IconTrash />
+              </button>
+            </div>,
+          )
+        }
+      }
+    }
+    walk(nodes, '')
+    return out
   }
 
   const openNewDialog = (rootId) => {
@@ -1023,36 +1243,7 @@ function App({ bridge }) {
                             ＋ {tr('newHere')}
                           </button>
                         ) : (
-                          group.drawings.map((drawing) => (
-                            <div
-                              key={drawing.id}
-                              className={'dsh-exc-row' + (current && current.id === drawing.id ? ' active' : '')}
-                            >
-                              <button
-                                type="button"
-                                className="dsh-exc-open"
-                                title={drawing.relPath}
-                                onClick={() => void openEntry(drawing)}
-                              >
-                                <span className="dsh-exc-name">{drawing.name}</span>
-                                <span className="dsh-exc-meta">
-                                  {drawing.dir || tr('rootLabel')}{formatSize(drawing.size) ? ' · ' + formatSize(drawing.size) : ''}
-                                </span>
-                              </button>
-                              <button
-                                type="button"
-                                className="dsh-exc-del"
-                                title={tr('delete')}
-                                aria-label={tr('delete')}
-                                onClick={(event) => {
-                                  event.stopPropagation()
-                                  setDialog({ kind: 'delete', entry: drawing, error: null, busy: false })
-                                }}
-                              >
-                                <IconTrash />
-                              </button>
-                            </div>
-                          ))
+                          renderTree(group)
                         )
                       ) : null}
                     </div>
