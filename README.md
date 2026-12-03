@@ -56,9 +56,12 @@ Turning the plugin off removes only the panel and the `excalidraw` tool. Your
     Workspace;
   - an optional configured `storageDir` (legacy installations).
 - The left rail groups drawings by workspace (most recently edited first),
-  collapses groups, searches by name/path/workspace, and shows the relative
-  folder and file size. The header shows the active workspace of the open
-  drawing.
+  collapses groups, and searches by name/path/workspace. Inside a workspace the
+  drawings are shown as a **collapsible folder tree** that follows the real
+  directory layout: folders are rows of their own with a chevron, a folder icon
+  and the number of drawings inside, and each level is indented one step with a
+  vertical guide line per ancestor level. The header shows the active workspace
+  of the open drawing.
 - The editor is [Excalidraw](https://github.com/excalidraw/excalidraw) 0.18.0,
   bundled locally with its own React island. It supports drawing, text, shapes,
   images, export, and the Excalidraw library.

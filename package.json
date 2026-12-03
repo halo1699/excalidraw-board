@@ -1,6 +1,6 @@
 {
   "name": "@local/excalidraw-board",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "type": "module",
   "description": "Excalidraw whiteboard panel that aggregates .excalidraw files from every DSH workspace",
   "license": "MIT",
@@ -32,6 +32,7 @@
     "cordis.patch.yml",
     "locale/*.json",
     "README.md",
+    "README.zh-CN.md",
     "LICENSE",
     "THIRD-PARTY-NOTICES.md",
     "licenses",
