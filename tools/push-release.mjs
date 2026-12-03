@@ -70,17 +70,32 @@ git(['push', REMOTE, tag])
 
 console.log('== creating release ==')
 const body = fs.readFileSync(path.resolve(repo, notesFile), 'utf8')
-const res = await fetch(
-  `https://api.github.com/repos/halo1699/excalidraw-board/releases`,
-  {
+const apiHeaders = {
+  authorization: `Bearer ${token}`,
+  accept: 'application/vnd.github+json',
+  'x-github-api-version': '2022-11-28',
+  'content-type': 'application/json',
+  'user-agent': 'dsh-excalidraw-release',
+}
+const api = 'https://api.github.com/repos/halo1699/excalidraw-board'
+
+// A release for this tag may already exist; update it instead of failing.
+const existing = await (
+  await fetch(`${api}/releases/tags/${encodeURIComponent(tag)}`, { headers: apiHeaders })
+).json()
+
+let res
+if (existing && existing.id) {
+  console.log('  release exists, updating:', existing.html_url)
+  res = await fetch(`${api}/releases/${existing.id}`, {
+    method: 'PATCH',
+    headers: apiHeaders,
+    body: JSON.stringify({ tag_name: tag, name, body, draft: false, prerelease: false }),
+  })
+} else {
+  res = await fetch(`${api}/releases`, {
     method: 'POST',
-    headers: {
-      authorization: `Bearer ${token}`,
-      accept: 'application/vnd.github+json',
-      'x-github-api-version': '2022-11-28',
-      'content-type': 'application/json',
-      'user-agent': 'dsh-excalidraw-release',
-    },
+    headers: apiHeaders,
     body: JSON.stringify({
       tag_name: tag,
       name,
@@ -88,8 +103,9 @@ const res = await fetch(
       draft: false,
       prerelease: false,
     }),
-  },
-)
+  })
+}
+
 const text = await res.text()
 if (!res.ok) {
   console.error('release failed:', res.status)
@@ -102,5 +118,5 @@ if (!res.ok) {
   process.exit(1)
 }
 const release = JSON.parse(text)
-console.log('created release:', release.html_url)
+console.log('release:', release.html_url)
 console.log('tag:', release.tag_name, 'draft:', release.draft, 'prerelease:', release.prerelease)
