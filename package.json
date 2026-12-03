@@ -1,5 +1,5 @@
 {
-  "name": "@local/excalidraw-board",
+  "name": "@halo1699/excalidraw-board",
   "version": "1.2.0",
   "type": "module",
   "description": "Excalidraw whiteboard panel that aggregates .excalidraw files from every DSH workspace",
@@ -20,6 +20,10 @@
     "canvas",
     "workspace"
   ],
+  "engines": {
+    "dsh": ">=0.2.2-rc.5 <1.0.0",
+    "node": ">=18"
+  },
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",

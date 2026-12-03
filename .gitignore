@@ -10,3 +10,7 @@ locale.zip
 *.log
 .DS_Store
 Thumbs.db
+
+# npm auth and the local cache; .npmrc holds a registry token
+.npmrc
+.npm-cache/
